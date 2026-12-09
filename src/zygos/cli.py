@@ -1,5 +1,6 @@
 """`zygos <step>`: download, preprocess, train, evaluate, simulate, export, report, or all."""
 import argparse
+import sys
 import time
 
 
@@ -46,6 +47,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="zygos", description=__doc__)
     parser.add_argument("step", choices=[*STEPS, "all"])
     step = parser.parse_args().step
+    sys.stdout.reconfigure(line_buffering=True)  # live progress when piped to a log
     for name in STEPS if step == "all" else [step]:
         t0 = time.time()
         print(f"== {name}")
