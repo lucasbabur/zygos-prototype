@@ -48,6 +48,11 @@ def test_healthz():
     assert h["status"] == "ok" and set(h["models"]) == {"sperm", "oocyte"}
 
 
+def test_head_on_page_and_health():
+    assert client.head("/").status_code == 200
+    assert client.head("/healthz").status_code == 200
+
+
 def test_samples_served():
     s = client.get("/api/samples").json()
     assert len(s["sperm"]) >= 3 and len(s["oocyte"]) >= 3

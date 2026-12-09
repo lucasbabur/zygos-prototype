@@ -89,12 +89,12 @@ async def _invalid(_req: Request, exc: RequestValidationError):
     return _error(422, "The request was not understood: send images as multipart fields “sperm” / “oocyte” or a JSON list in “sample_ids”.")
 
 
-@app.get("/", include_in_schema=False)
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 def index():
     return FileResponse(STATIC / "index.html", media_type="text/html")
 
 
-@app.get("/healthz")
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 def healthz():
     return {"status": "ok", "models": {k: VERSION for k in KINDS}}
 
