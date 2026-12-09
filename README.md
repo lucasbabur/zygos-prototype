@@ -123,6 +123,14 @@ docker build -f app/Dockerfile --build-arg BUNDLE_URL=<release zygos-bundle tar.
 docker run -e PORT=8000 -p 8000:8000 zygos-app
 ```
 
+Live demo: https://zygos-prototype.vercel.app, a Vercel Python function. Redeploy with one command,
+`deploy/vercel.sh` (needs the Vercel CLI, logged in). It copies `app/server`, `app/static` and
+`src/zygos/pair` into `deploy/vercel/` and runs `vercel deploy --prod`. The ONNX models are not uploaded. On
+cold start each instance downloads the release tar.gz (`BUNDLE_URL`, default the `bundle-2026.12.0`
+asset) into `/tmp` once, which takes about 7 s. `maxDuration` is 60 s. Measured on the deployment, an
+uncached 3 sperm + 3 oocyte-side request takes 13–19 s with the full 6×6 occlusion grid, so the grid is
+kept. The largest allowed request (8 + 8 uploads) took 22 s.
+
 API: `GET /healthz`, `GET /api/samples`, `GET /api/meta`, `POST /api/score` (multipart `sperm`, `oocyte`,
 `sample_ids`), as specified in `docs/CONTRACT.md`.
 
@@ -135,6 +143,7 @@ results/        splits.json, training.json, metrics.json, test_predictions.json,
 reports/        RESULTS.md, model_cards/
 tests/          split leakage and pair-score property tests
 app/            demo web app
+deploy/         Vercel deploy (deploy/vercel.sh builds deploy/vercel/)
 checks/         acceptance gates
 ```
 

@@ -20,5 +20,5 @@ echo "built $OUT"
 
 [ "${1:-}" = "--build" ] && exit 0
 cd "$OUT"
-[ -f .vercel/project.json ] || vercel link --yes --project zygos-prototype
+[ -f .vercel/project.json ] || vercel link --yes --project zygos-prototype --scope "${VERCEL_SCOPE:-lucasbaburs-projects}"
 vercel deploy --prod --yes
