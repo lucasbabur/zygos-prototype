@@ -1,31 +1,33 @@
-# curl -sI https://zygos-prototype.vercel.app/  (2026-12-09T04:45:28Z)
+# curl -sI https://zygos-prototype.vercel.app/  (2026-12-09T04:49:33Z)
 HTTP/2 200 
 accept-ranges: bytes
 age: 0
 cache-control: public, max-age=0, must-revalidate
 content-type: text/html; charset=utf-8
-date: Wed, 09 Dec 2026 04:45:19 GMT
+date: Wed, 09 Dec 2026 04:49:08 GMT
 etag: "ae14c6129ce91a7e52eee941b2a78b85"
 last-modified: Sat, 20 Oct 2018 01:46:40 GMT
 server: Vercel
 strict-transport-security: max-age=63072000; includeSubDomains; preload
 x-vercel-cache: MISS
-x-vercel-id: gru1::iad1::cbb7b-1796791528574-d27f5141e2e1
+x-vercel-id: gru1::iad1::7j2kb-1796791773655-f6be80b14c6d
 content-length: 7923
 
-# curl -sI https://zygos-prototype.vercel.app/healthz  (2026-12-09T04:45:28Z)
+
+# curl -sI https://zygos-prototype.vercel.app/healthz  (2026-12-09T04:49:33Z)
 HTTP/2 200 
 age: 0
 cache-control: public, max-age=0, must-revalidate
 content-type: application/json
-date: Wed, 09 Dec 2026 04:45:19 GMT
+date: Wed, 09 Dec 2026 04:49:08 GMT
 server: Vercel
 strict-transport-security: max-age=63072000; includeSubDomains; preload
 x-vercel-cache: MISS
-x-vercel-id: gru1::iad1::hvbdl-1796791528764-bab3cfb516d0
+x-vercel-id: gru1::iad1::kj948-1796791773864-dfe9ecd68f64
 content-length: 67
 
-# curl -sI https://lucasbabur.github.io/ivf-ai-landing/  (2026-12-09T04:45:28Z)
+
+# curl -sI https://lucasbabur.github.io/ivf-ai-landing/  (2026-12-09T04:49:33Z)
 HTTP/2 200 
 server: GitHub.com
 content-type: text/html; charset=utf-8
@@ -39,17 +41,14 @@ x-proxy-cache: MISS
 x-github-request-id: 28D0:5A32D:409D6:4ADB9:6B18DCE8
 x-github-edge-region: brazilsouth
 accept-ranges: bytes
-age: 0
-date: Wed, 09 Dec 2026 04:45:29 GMT
+date: Wed, 09 Dec 2026 04:49:34 GMT
 via: 1.1 varnish
-x-served-by: cache-gig2250066-GIG
-x-cache: MISS
-x-cache-hits: 0
-x-timer: S1796791529.948934,VS0,VE163
+age: 245
+x-served-by: cache-gig2250034-GIG
+x-cache: HIT
+x-cache-hits: 1
+x-timer: S1796791774.033492,VS0,VE1
 vary: Accept-Encoding
-x-fastly-request-id: fadaf97833e9a5ba69d09dc67695b5aaacab6f9e
+x-fastly-request-id: 3c5ddae66b5c5c7d92b9ed93fff0ca26783c20e0
 content-length: 37146
 
-# Try the prototype anchors on the live landing page
-<a href="https://zygos-prototype.vercel.app" class="btn btn-ghost">Try the prototype</a>
-<a href="https://zygos-prototype.vercel.app" class="btn btn-ghost">Try the prototype <span class="arr">→</span></a>
