@@ -1,0 +1,123 @@
+{
+ "label": "simulation on held-out per-gamete labels, not a clinical outcome",
+ "method": "geometric_mean",
+ "formula": "sqrt(q_sperm * q_oocyte)",
+ "reference_claim_uplift": 0.25,
+ "seed": 0,
+ "n_sperm_pool": 44,
+ "n_oocyte_pool": 279,
+ "sperm_pool_good_rate": 0.25,
+ "oocyte_pool_good_rate": 0.6666666666666666,
+ "n_cohorts": 20000,
+ "n_bootstrap": 1000,
+ "n_cohorts_per_bootstrap": 400,
+ "ci_level": 0.95,
+ "success_definition": "both gametes carry a good held-out label",
+ "settings": [
+  {
+   "k_sperm": 3,
+   "m_oocyte": 3,
+   "n_pairs": 9,
+   "primary": false,
+   "top_ranked_rate": {
+    "value": 0.5158,
+    "ci95": [
+     0.29,
+     0.695
+    ]
+   },
+   "random_rate": {
+    "value": 0.16755555555555554,
+    "ci95": [
+     0.08083333333333334,
+     0.25893055555555555
+    ]
+   },
+   "oracle_rate": {
+    "value": 0.56785,
+    "ci95": [
+     0.319875,
+     0.7575
+    ]
+   },
+   "relative_uplift": {
+    "value": 2.078381962864722,
+    "ci95": [
+     1.5981434718797838,
+     2.664332685984579
+    ]
+   },
+   "verdict_vs_reference": "exceeds"
+  },
+  {
+   "k_sperm": 5,
+   "m_oocyte": 5,
+   "n_pairs": 25,
+   "primary": true,
+   "top_ranked_rate": {
+    "value": 0.71515,
+    "ci95": [
+     0.4525,
+     0.8625
+    ]
+   },
+   "random_rate": {
+    "value": 0.16691999999999999,
+    "ci95": [
+     0.081385,
+     0.25910749999999994
+    ]
+   },
+   "oracle_rate": {
+    "value": 0.77785,
+    "ci95": [
+     0.495,
+     0.9250625
+    ]
+   },
+   "relative_uplift": {
+    "value": 3.2843877306494127,
+    "ci95": [
+     2.237704243673143,
+     4.672362695078031
+    ]
+   },
+   "verdict_vs_reference": "exceeds"
+  },
+  {
+   "k_sperm": 8,
+   "m_oocyte": 8,
+   "n_pairs": 64,
+   "primary": false,
+   "top_ranked_rate": {
+    "value": 0.86885,
+    "ci95": [
+     0.64,
+     0.9525
+    ]
+   },
+   "random_rate": {
+    "value": 0.16758515625,
+    "ci95": [
+     0.08524121093749999,
+     0.251140625
+    ]
+   },
+   "oracle_rate": {
+    "value": 0.92525,
+    "ci95": [
+     0.6948749999999999,
+     0.99
+    ]
+   },
+   "relative_uplift": {
+    "value": 4.184528388086281,
+    "ci95": [
+     2.6563125123802234,
+     6.761204243737155
+    ]
+   },
+   "verdict_vs_reference": "exceeds"
+  }
+ ]
+}
