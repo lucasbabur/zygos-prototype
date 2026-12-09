@@ -20,7 +20,7 @@ No public dataset has labelled sperm–oocyte pair outcomes, so the pair compati
 ## Reproduce
 
 One command, from a clean clone (needs [uv](https://docs.astral.sh/uv/), internet access and about
-1.5 GB of free disk; CPU only, roughly 30–45 minutes on a modern 8-core machine):
+1.5 GB of free disk for data and checkpoints; CPU only, about 12 minutes on a 12-core desktop CPU):
 
 ```bash
 uv run zygos all
@@ -31,7 +31,8 @@ It runs, in order: `download` (scripted, checksum-verified downloads into `data/
 (ONNX models on the untouched test splits, `results/metrics.json`) → `simulate`
 (`results/simulation.json`) → `export` (`artifacts/bundle/`) → `report` (`reports/RESULTS.md` and
 `reports/model_cards/`). Each step can also be run alone, e.g. `uv run zygos report`.
-Seeds are fixed (seed 0). Tests: `uv run pytest -q`.
+Seeds are fixed (seed 0). A fresh clone run reproduced the committed `results/*.json` exactly, apart
+from training wall-clock times and the recorded git revision. Tests: `uv run pytest -q`.
 
 Archive extraction uses libarchive through `libarchive-c` (present on most Linux distributions and
 macOS; on Debian/Ubuntu `apt install libarchive13`).
