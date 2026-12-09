@@ -1,0 +1,42 @@
+  ok   a 1440px-wide PNG screenshot exists (['journey-upload-1440.png', 'journey-1440-results.png', 'landing-1440.png', 'journey-1440.png'] [(1440, 900), (1440, 900), (1440, 900), (1440, 6274)])
+  ok   a 375px-wide PNG screenshot exists (['journey-375-results.png', 'journey-375.png', 'landing-375.png'] [(375, 812), (375, 17391), (375, 812)])
+  ok   landing screenshot exists (['landing-375.png', 'landing-1440.png'])
+  ok   evidence/REPORT.md exists
+  ok   links the public repo
+  ok   names the live demo URL
+  ok   records a git revision
+  ok   covers A1
+  ok   covers A2
+  ok   covers A3
+  ok   covers A4
+  ok   covers A5
+  ok   records reviewer PASS verdicts
+  ok   local link resolves: checks/check_report_numbers.log
+  ok   local link resolves: checks/check_datasets.log
+  ok   local link resolves: checks/check_limitation.log
+  ok   local link resolves: checks/check_limitation-live.log
+  ok   local link resolves: checks/check_live_api.log
+  ok   local link resolves: checks/e2e_journey.log
+  ok   local link resolves: curl.txt
+  ok   local link resolves: checks/check_brand.log
+  ok   local link resolves: journey-1440-results.png
+  ok   local link resolves: journey-375-results.png
+  ok   local link resolves: journey-1440.png
+  ok   local link resolves: journey-375.png
+  ok   local link resolves: journey-upload-1440.png
+  ok   local link resolves: checks/check_landing.log
+  ok   local link resolves: curl.txt
+  ok   local link resolves: landing-1440.png
+  ok   local link resolves: landing-375.png
+  ok   local link resolves: reviews/ml-review.md
+  ok   local link resolves: reviews/qa-design-review.md
+  ok   local link resolves: qa/
+  ok   local link resolves: qa/round2-gamete-cards-1440.png
+  ok   local link resolves: qa/round2-flat-pair-rows-1440.png
+  ok   local link resolves: qa/round2-low-score-rounding-1440.png
+  ok   local link resolves: deploy-railway.log
+  ok   local link resolves: deploy-vercel.log
+  ok   local link resolves: checks/selftest.log
+  ok   no placeholders
+evidence: PASS (40 ok, 0 failed)
+exit=0

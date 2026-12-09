@@ -45,3 +45,46 @@
 ## Judgement
 
 A first-time visitor can finish the journey without help on desktop and on a 375 px phone. The landing button opens the demo, and "Use sample images" then "Score every pair" returns a ranked, explained list in a few seconds. Empty, loading and both error states are designed rather than left as defaults, with copy that tells you what to do next. The keyboard path works end to end, with visible focus and focus moved to the results. It looks finished and beautiful, and it clearly belongs to the same brand as the landing page: the same near-black ground and crimson glow, the high-contrast serif headline with an italic coral second phrase ("Two cells. *Ranked.*" next to the landing's "Two cells. *Better matched.*"), mono letter-spaced eyebrow labels, gradient pill buttons and the same logo mark. The honesty is the strongest part. The limitation sentence and the clinical disclaimer sit above the fold. Every row shows its own arithmetic and names the limiting gamete. The per-gamete cards set the model's prediction next to the dataset label, even where they disagree. The one real weakness is that the saliency maps for near-zero scores make noise look like evidence (finding 1). It does not block the journey, but it should be fixed before anyone treats the heat maps as an explanation. The rest is polish.
+
+## Round 2
+
+**Verdict: PASS.** The major finding (1) is fixed, and so are minors 2 and 3. Nothing regressed.
+
+- Tested: live https://zygos-prototype.vercel.app (`GET /` → 200), repo at `3fbfc7d829e8c3563af860a1383f954b939cf7f4`
+- When: 2026-12-09, agent-browser (headless Chromium), session `zygos-qa`, 1440×900 and 375×812
+- Screenshots: `evidence/qa/round2-*.png` (all under 2 MB, each one read)
+
+### Fixes from round 1
+
+| # | Round-1 finding | Status | What I saw | Screenshot |
+|---|---|---|---|---|
+| 1 (major) | Saliency noise on near-zero gametes | **Fixed** | s03, s04 (P(good) <0.001), o05 (<0.001) and o06 (0.00811) now show a dimmed, flat map with no hotspot, captioned "no single patch changes this score", and the card text reads "no patch lowers P(good) by 0.02 or more". Active maps are on an absolute scale now: s01/s02 (drop up to 0.96) glow strongly, o01 (0.09) and o02 (0.22) only faintly. That is honest. Pair rows tag flat sides ("Sample o06 · flat") and add a line, "Flat map for Sample o06: no single patch changes this score.", and the thumbnails are dimmed to match. The same holds at 375 px. | `qa/round2-gamete-cards-1440.png`, `qa/round2-oocyte-cards-1440.png`, `qa/round2-flat-pair-rows-1440.png`, `qa/round2-gamete-card-flat-375.png`, `qa/round2-low-score-flat-375.png` |
+| 2 (minor) | Unbalanced default sample set | **Fixed** | "Use sample images" now loads s01, s02 (`normal`), s03, s04 (`tapered`), o01, o02 (`good`) and o05, o06 (`not_good`). Both `not_good` oocytes are predicted `not_good`. The ranking now spreads from 0.73 down to <0.001, so the first demo shows the model telling good from bad. | `qa/round2-samples-picked-1440.png`, `qa/round2-results-1440.png` |
+| 3 (minor) | Tiny values rounded into a contradiction | **Fixed** | Values under 0.01 are printed to three significant figures or as `<0.001`: `√(0.96 × 0.00811) = 0.09`, `√(<0.001 × 0.56) = 0.00501`, `√(<0.001 × 0.00811) = <0.001`. I checked each row by hand and none contradicts itself. Uploads with a q near 0.02 are still consistent too: `√(0.02 × 0.09) = 0.04`. | `qa/round2-low-score-rounding-1440.png`, `qa/round2-flat-pair-rows-1440.png`, `qa/round2-upload-results-1440.png` |
+
+### Regression pass
+
+| Step | Result | Screenshot |
+|---|---|---|
+| Empty state, 375 | Hero, limitation callout and disclaimer are above the fold, unchanged | `qa/round2-empty-375.png` |
+| Samples → score, 1440 and 375 | 16 pairs ranked, best first. The formula, limiting side and chips are on every row. "Scored 16 pairs." | `qa/round2-results-1440.png`, `qa/round2-results-375.png` |
+| Loading, 375 | Button turns to "Scoring…" with a spinner and a status line | `qa/round2-loading-375.png` |
+| Own upload (s01, s05, o02, o03 fetched via `/api/samples`) | 4 pairs ranked with filenames. s05 (P(good) 0.017) gets a flat map, which is correct. | `qa/round2-upload-results-1440.png` |
+| Non-image file (`notes.txt`), 1440 and 375 | "“notes.txt” is not an image." shown inline in coral. Earlier results and selections survive. | `qa/round2-error-1440.png`, `qa/round2-error-375.png` |
+| Keyboard only | Tab order: skip link, logo, back link, sperm upload, oocyte upload, Use sample images, Score every pair. Each has a 2 px solid outline. Enter on "Use sample images" and Space on "Score every pair" both work, and focus then moves to the "Every pair, explained." heading. The remove (×) buttons are focusable (`tabIndex` 0) and labelled "Remove s01". | `qa/round2-keyboard-focus-1440.png` |
+| Console / page errors | None (`console` and `errors` came back empty) | n/a |
+| Horizontal overflow | None (`scrollWidth` 375 at 375, 1440 at 1440) | `qa/round2-results-375.png` |
+
+### New findings (none blocking)
+
+| # | Severity | Finding | Screenshot | Fix |
+|---|---|---|---|---|
+| R2-1 | minor | Pair-row thumbnail captions now append "· flat", and in the narrow desktop column that gets cut to "Sample s03 …" or "s05.png · f…". The filename is clipped and the word "flat" never shows in full. | `qa/round2-low-score-rounding-1440.png`, `qa/round2-upload-results-1440.png` | Drop "· flat" from the thumbnail caption, since the row line already says it and the tile is dimmed, or show it as a small badge on the tile. |
+| R2-2 | minor | On the per-gamete cards the "no single patch changes this score" caption only appears under flat maps. That pushes the header and P(good) of those cards about 12 px lower than their neighbours, so the row no longer lines up. | `qa/round2-gamete-cards-1440.png`, `qa/round2-oocyte-cards-1440.png` | Overlay the caption inside the image frame, or reserve the caption line on every card. |
+| R2-3 | minor | When both sides are `<0.001` (ranks 15–16) the text says "The sperm limits this pair: its P(good) is <0.001 against <0.001". The reader cannot check that from the numbers shown. | `qa/round2-gamete-card-flat-375.png` | When both q values are below the display floor, say "Both sides are below 0.001; neither model rates either gamete as good." |
+
+Round-1 minors 4–9 were out of scope this round. Two are still visible in the screenshots: uploads are still labelled "upload" (finding 5, `qa/round2-error-1440.png`), and rank 1 and rank 2 tie at 0.73 with no top-pair emphasis (finding 9, `qa/round2-results-1440.png`).
+
+### Judgement
+
+The heat maps now tell the truth. A gamete the model rejects outright gets a grey, quiet tile with a plain sentence saying that covering any patch changes nothing. Only gametes whose score actually depends on a region light up, and how strongly they glow tracks the real drop in P(good). The default demo now puts good and bad gametes on both sides, so a first-time visitor sees the ranking work across the full range instead of watching the oocyte model look wrong. The small numbers add up when you read them. The full journey still runs without help on desktop and on a 375 px phone: samples, upload, the error state and keyboard-only use. The brand match with the landing page is intact, and no console errors appeared. What is left is polish (truncated "flat" captions, slightly misaligned card headers), not a reason to hold the release.
