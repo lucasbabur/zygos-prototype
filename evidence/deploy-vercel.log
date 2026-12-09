@@ -1,0 +1,75 @@
+built /home/lucas/Developer/personal/zygos-prototype/deploy/vercel
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Vercel CLI 59.11.2 (Node.js 22.22.3)
+
+  Directory       ~/Developer/personal/zygos-prototype/deploy/vercel
+
+Searching for existing projects…
+
+  Detected FastAPI (Output Directory: N/A)
+
+✓ Created         lucasbaburs-projects/zygos-prototype
+> Connecting GitHub repository: https://github.com/lucasbabur/zygos-prototype
+> Connected
+
+Retrieving project…
+> Downloading a fresh `VERCEL_OIDC_TOKEN` for lucasbaburs-projects/zygos-prototype
+Downloading
+
+✓ Created         .env.local file and added it to .gitignore
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+Vercel CLI 59.11.2 (Node.js 22.22.3)
+Deploying zygos-prototype
+Uploading [--------------------] (0.0B/57.8KB)
+Uploading [=====---------------] (14.9KB/57.8KB)
+Uploading [==========----------] (31.2KB/57.8KB)
+Uploading [===============-----] (43.7KB/57.8KB)
+Uploading [====================] (57.8KB/57.8KB)
+  Inspect         https://vercel.com/lucasbaburs-projects/zygos-prototype/DZzC977vk7KV6HwB33tMkt3w9zeb
+  Production      https://zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app
+Building…
+Building…
+Running build in Washington, D.C., USA (East) – iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Previous build caches not available.
+Downloading 15 deployment files...
+Running "vercel build"
+Vercel CLI 68.6.0
+Using Python 3.12 from .python-version
+Using uv 0.13.9 (x86_64-unknown-linux-gnu)
+Creating virtual environment at "/vercel/path0/.vercel/python/.venv"...
+Installing required dependencies from requirements.txt...
+Bundle size (260.89 MB) exceeds the standard size; optimizing dependencies.
+Compiling Python bytecode...
+Build Completed in /vercel/output [13s]
+Deploying outputs...
+[2K[1A[2K[G  Production      https://zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app
+Completing…
+▲ Aliased         https://zygos-prototype.vercel.app
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_DZzC977vk7KV6HwB33tMkt3w9zeb",
+    "url": "https://zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app",
+    "inspectorUrl": "https://vercel.com/lucasbaburs-projects/zygos-prototype/DZzC977vk7KV6HwB33tMkt3w9zeb",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_DZzC977vk7KV6HwB33tMkt3w9zeb"
+  },
+  "message": "Deployment zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app ready.",
+  "next": [
+    {
+      "command": "vercel curl https://zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect zygos-prototype-p8sbf60to-lucasbaburs-projects.vercel.app",
+      "when": "Inspect deployment"
+    },
+    {
+      "command": "vercel deploy --prod",
+      "when": "Promote to production"
+    }
+  ]
+}

@@ -5,3 +5,5 @@
 /fetch_bundle.py
 /requirements.txt
 /.vercel/
+.vercel
+.env*

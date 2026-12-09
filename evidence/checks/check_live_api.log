@@ -1,0 +1,23 @@
+  ok   GET / → 200
+  ok   GET / shows disclaimer + limitation
+  ok   /healthz ok (200)
+  ok   /healthz lists both models
+  ok   /api/samples has ≥3 sperm and ≥3 oocyte (200)
+  ok   sperm sample image served (200, 6300 bytes)
+  ok   oocyte sample image served (200, 267500 bytes)
+  ok   POST /api/score with 3+3 samples → 200
+  ok   6 gametes scored (6)
+  ok   every sperm×oocyte pair returned (9 expected, got 9)
+  ok   pair scores in [0,1]
+  ok   pairs sorted by score desc
+  ok   ranks are 1..N
+  ok   every pair has an explanation text + method
+  ok   every gamete has a decodable PNG saliency map
+  ok   gamete quality + class_probs present
+  ok   model outputs vary across images (6 distinct qualities) — not a constant stub
+  ok   response carries limitation + disclaimer
+  ok   scoring is deterministic
+  ok   corrupt upload → 4xx, not 500 (400)
+  ok   upload path scores uploaded file (200)
+live-api: PASS (21 ok, 0 failed)
+exit=0

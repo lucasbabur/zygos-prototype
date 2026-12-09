@@ -1,0 +1,8 @@
+  ok   landing → 200
+  ok   'Try the prototype' anchor(s) found: 2
+  ok   href points at demo: https://zygos-prototype.vercel.app
+  ok   href target → 200 and is the demo
+  ok   href points at demo: https://zygos-prototype.vercel.app
+  ok   href target → 200 and is the demo
+landing: PASS (6 ok, 0 failed)
+exit=0
