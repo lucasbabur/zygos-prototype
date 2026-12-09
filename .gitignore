@@ -6,3 +6,8 @@ data/raw/
 data/processed/
 artifacts/
 .env
+app/.shots/
+app/.dev-bundle/
+app/bundle/
+app/.run_local.log
+evidence/qa-inputs/

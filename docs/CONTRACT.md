@@ -20,9 +20,36 @@ checks/                   fleet gates (coordinator-owned; builders run, never ed
 evidence/                 screenshots, check logs, REPORT.md
 ```
 
+## Acceptance criteria (from the brief)
+- **A1** `uv run zygos all` reproduces training + evaluation from a clean clone; report numbers match results files.
+- **A2** every dataset cited with URL + license; no fabricated numbers; pair-score limitation in report, README and app.
+- **A3** live demo URL → 200; browser journey picks/uploads images, gets ranked pairs with explanations; 1440px + 375px screenshots in `evidence/`.
+- **A4** live landing page has a working "Try the prototype" button (screenshot + curl).
+- **A5** independent ML reviewer (re-runs eval) and QA/design reviewer (uses live app) both PASS.
+
 ## One reproduce command (A1)
-`uv run zygos all` = download → preprocess → train → evaluate → simulate → export ONNX → report.
-Deterministic seeds. Must work from a clean clone with no manual step.
+`uv run zygos all` = download → preprocess → train → evaluate → simulate → export (writes `artifacts/bundle/`) → report.
+No separate step. Deterministic seeds. Must work from a clean clone with no manual step.
+
+## Model bundle (`artifacts/bundle/`, published as release tar.gz; app reads it from `ZYGOS_BUNDLE_DIR`)
+```
+sperm.onnx  oocyte.onnx        input "input" float32 [N,3,H,W]; output "logits" [N,C]
+meta.json
+samples/index.json
+samples/sperm/<id>.png  samples/oocyte/<id>.png     ≥6 held-out TEST images per kind
+```
+`meta.json`:
+```json
+{"version":"2026.12.0",
+ "models":{"sperm":{"file":"sperm.onnx","dataset":"hushem","display_name":"Sperm head morphology",
+   "classes":["normal","tapered","pyriform","amorphous"],"good_classes":["normal"],
+   "input_size":[3,128,128],"mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225],
+   "metrics":{"accuracy":0.0,"macro_f1":0.0,"auc":0.0,"n_test":0}},
+  "oocyte":{"file":"oocyte.onnx","dataset":"…","display_name":"honest name, e.g. Embryo (blastocyst) quality — oocyte-side proxy", "…":"same keys"}},
+ "pair_score":{"method":"geometric_mean","formula":"sqrt(q_sperm * q_oocyte)"}}
+```
+`samples/index.json`: `{"sperm":[{"id":"s01","file":"sperm/s01.png","label":"normal","dataset":"hushem","attribution":"HuSHeM, CC BY 4.0"}],"oocyte":[…]}`
+P(good) = sum of softmax probabilities over `good_classes`.
 
 ## data/datasets.json
 ```json
@@ -53,6 +80,10 @@ Disclaimer, verbatim, visible in the app and in the README: **Research prototype
 The "+25%" idea is reproduced only as a labelled simulation in results/simulation.json:
 ranking pairs by score vs random selection, measured on held-out per-gamete quality labels.
 It is labelled "simulation on held-out per-gamete labels, not a clinical outcome".
+
+## App local run
+`app/run_local.sh PORT` starts the server on PORT against `ZYGOS_BUNDLE_DIR` (default `app/bundle`, else `app/.dev-bundle`).
+`checks/check_app_local.py` boots it and runs the API + browser gates.
 
 ## App HTTP API (A3; checks/check_live_api.py tests it)
 - `GET /` → 200 HTML, contains the disclaimer and the limitation sentence.

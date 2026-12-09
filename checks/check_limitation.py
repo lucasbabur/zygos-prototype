@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A2: the canonical pair-score limitation and the clinical disclaimer appear verbatim.
 
-Usage: check_limitation.py [repo_root] [--live URL]
+Usage: check_limitation.py [repo_root] [--live URL] [--app-only|--docs-only]  (skip docs / skip app html)
 Checks reports/RESULTS.md, README.md, the app's HTML (app/**/index.html) and, with --live,
 the served page. Also scans for language presenting pair labels as real.
 """
@@ -18,9 +18,10 @@ pos = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or ar
 root = Path(pos[0] if pos else ".")
 g = Gate("limitation")
 
-htmls = sorted(p for p in (root / "app").rglob("index.html") if "node_modules" not in p.parts) if (root / "app").is_dir() else []
-g.check(bool(htmls), f"app index.html found ({[str(p.relative_to(root)) for p in htmls]})")
-targets = {"reports/RESULTS.md": root / "reports/RESULTS.md", "README.md": root / "README.md"}
+htmls = [] if "--docs-only" in argv else sorted(p for p in (root / "app").rglob("index.html") if "node_modules" not in p.parts) if (root / "app").is_dir() else []
+if "--docs-only" not in argv:
+    g.check(bool(htmls), f"app index.html found ({[str(p.relative_to(root)) for p in htmls]})")
+targets = {} if "--app-only" in argv else {"reports/RESULTS.md": root / "reports/RESULTS.md", "README.md": root / "README.md"}
 targets.update({str(p.relative_to(root)): p for p in htmls})
 for label, p in targets.items():
     txt = p.read_text() if p.is_file() else ""
