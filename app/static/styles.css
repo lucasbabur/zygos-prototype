@@ -28,17 +28,13 @@ a{color:inherit}
 /* grain */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* glow */
-body::after{content:"";position:absolute;top:-260px;right:-200px;width:760px;height:760px;max-width:120vw;border-radius:50%;pointer-events:none;z-index:-1;
-  background:radial-gradient(circle,rgba(255,32,56,.20),rgba(155,15,31,.08) 40%,transparent 70%)}
-
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 @media(max-width:600px){.wrap{padding:0 18px}}
 .skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--scarlet);color:#fff;padding:8px 14px;border-radius:999px}
 .skip:focus{left:12px}
 
 /* nav */
-nav{position:sticky;top:0;z-index:50;background:rgba(10,5,6,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{position:relative;z-index:50;background:rgba(10,5,6,.72);border-bottom:1px solid var(--line)}
 .navrow{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:22px;letter-spacing:.02em}
 .logo svg{width:30px;height:30px}
@@ -60,7 +56,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(10,5,6,.72);backdrop-filter
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* hero */
-.hero{padding:64px 0 24px}
+.hero{padding:64px 0 24px;background:radial-gradient(ellipse 620px 520px at 88% 0%,rgba(255,32,56,.20),rgba(155,15,31,.08) 45%,transparent 75%)}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--coral);display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--scarlet);box-shadow:0 0 12px var(--scarlet);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.4}}
@@ -204,3 +200,8 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;font-size:13px;color
 .foot a:hover{color:var(--ink)}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* small screens */
+.navrow .btn{white-space:nowrap}
+@media(max-width:420px){.logo .tag{display:none}}
+@media(max-width:480px){.pair-thumbs figure{max-width:120px}}

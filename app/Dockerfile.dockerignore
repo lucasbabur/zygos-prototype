@@ -1,0 +1,6 @@
+**
+!app/requirements.txt
+!app/fetch_bundle.py
+!app/server/**
+!app/static/**
+**/__pycache__

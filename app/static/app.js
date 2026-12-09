@@ -37,7 +37,9 @@ function setMsg(text, isError = false) {
 }
 
 async function getJSON(url, opts) {
-  const r = await fetch(url, opts);
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (_) { throw new Error("Could not reach the server, or a selected file could no longer be read. Check your connection, re-add the files and try again."); }
   let body = null;
   try { body = await r.json(); } catch (_) { /* non-JSON error page */ }
   if (!r.ok) throw new Error((body && (body.error || body.detail)) || `The server answered ${r.status}.`);
@@ -141,10 +143,16 @@ function showError(message) {
 }
 
 // ---------- results ----------
+function limitSentence(e) {
+  if (e.limiting_side === "neither") return "Both gametes have the same quality, so neither side limits this pair.";
+  const [weak, strong] = e.limiting_side === "sperm" ? ["sperm", "oocyte side"] : ["oocyte side", "sperm"];
+  const [qw, qs] = e.limiting_side === "sperm" ? [e.sperm_quality, e.oocyte_quality] : [e.oocyte_quality, e.sperm_quality];
+  return `The ${weak} limits this pair: its P(good) is ${fmt(qw)} against ${fmt(qs)} for the ${strong}, and the geometric mean is pulled toward the weaker gamete.`;
+}
+
 function pairRow(p, gm) {
   const s = gm[p.sperm_id], o = gm[p.oocyte_id];
   const e = p.explanation;
-  const limit = e.limiting_side === "sperm" ? "Limited by sperm" : e.limiting_side === "oocyte" ? "Limited by oocyte side" : "Balanced pair";
   const fig = (g, label) => h("figure", {},
     h("img", { src: g.saliency_png, "data-testid": "saliency", width: "76", height: "76",
       alt: `Occlusion saliency map over ${label} ${g.name}; brighter patches lower P(good) most when covered` }),
@@ -154,11 +162,10 @@ function pairRow(p, gm) {
     h("div", { class: "pair-thumbs" }, fig(s, "sperm"), h("span", { class: "x", "aria-hidden": "true", text: "×" }), fig(o, "oocyte-side image")),
     h("div", { class: "pair-expl", "data-testid": "pair-explanation" },
       h("p", { class: "eq", text: `√(q_sperm × q_oocyte) = √(${fmt(e.sperm_quality)} × ${fmt(e.oocyte_quality)}) = ${fmt(p.score)}` }),
-      h("p", { text: e.text }),
+      h("p", { text: limitSentence(e) }),
       h("div", { class: "chips" },
-        h("span", { class: `chip${e.limiting_side === "sperm" ? " limit" : ""}`, text: `sperm ${s.name} · P(good) ${pct(e.sperm_quality)}` }),
-        h("span", { class: `chip${e.limiting_side === "oocyte" ? " limit" : ""}`, text: `oocyte ${o.name} · P(good) ${pct(e.oocyte_quality)}` }),
-        h("span", { class: "chip limit", text: limit }))),
+        h("span", { class: `chip${e.limiting_side === "sperm" ? " limit" : ""}`, text: `sperm ${s.name} · ${pct(e.sperm_quality)}${e.limiting_side === "sperm" ? " · limits" : ""}` }),
+        h("span", { class: `chip${e.limiting_side === "oocyte" ? " limit" : ""}`, text: `oocyte ${o.name} · ${pct(e.oocyte_quality)}${e.limiting_side === "oocyte" ? " · limits" : ""}` }))),
     h("div", { class: "score" },
       h("span", { text: "pair score" }),
       h("b", { text: fmt(p.score) }),
@@ -195,7 +202,7 @@ function showResults(r) {
   const gm = Object.fromEntries(r.gametes.map(g => [g.id, g]));
   const ns = r.gametes.filter(g => g.kind === "sperm").length, no = r.gametes.length - ns;
   body().replaceChildren(
-    h("p", { class: "sec-lede", text: `${r.pairs.length} pairs from ${ns} sperm × ${no} oocyte-side images, best first. Model version ${r.model_version}.` }),
+    h("p", { class: "sec-lede", text: `${r.pairs.length} pair${r.pairs.length === 1 ? "" : "s"} from ${ns} sperm × ${no} oocyte-side image${no === 1 ? "" : "s"}, best first. Model version ${r.model_version}.` }),
     h("ol", { class: "pairs", "aria-label": "Ranked pairs" }, r.pairs.map(p => pairRow(p, gm))));
   $("#gamete-grid").replaceChildren(...r.gametes.map(gameteCard));
   $("#gametes").hidden = false;
