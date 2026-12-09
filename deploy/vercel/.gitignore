@@ -1,0 +1,7 @@
+# Copied in by deploy/vercel.sh from app/ and src/zygos (single source of truth stays there).
+/server/
+/static/
+/zygos/
+/fetch_bundle.py
+/requirements.txt
+/.vercel/
