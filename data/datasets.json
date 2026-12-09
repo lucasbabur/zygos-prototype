@@ -1,0 +1,45 @@
+[
+  {
+    "id": "hushem",
+    "name": "HuSHeM",
+    "full_name": "Human Sperm Head Morphology dataset (HuSHeM), version 3",
+    "used_for": "sperm",
+    "url": "https://data.mendeley.com/datasets/tt3yj2pf38/3",
+    "doi": "10.17632/tt3yj2pf38.3",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_source": "Mendeley Data public API field data_licence (https://data.mendeley.com/public-api/datasets/tt3yj2pf38), checked 2026-12-08",
+    "citation": "Shaker F., Monadjemi S.A., Alirezaie J., Naghsh-Nilchi A.R. (2017). A dictionary learning approach for human sperm heads classification. Computers in Biology and Medicine 91:181-190. Data: Shaker F. (2018), Human Sperm Head Morphology dataset (HuSHeM), Mendeley Data, V3, doi:10.17632/tt3yj2pf38.3",
+    "n_images": 216,
+    "files": [
+      {
+        "filename": "HuSHem.rar",
+        "url": "https://data.mendeley.com/public-files/datasets/tt3yj2pf38/files/cb128460-9945-43a1-a88b-7233276d5fde/file_downloaded",
+        "sha256": "aec7c19643a298386cae2399fb225b6b382a149b78d3a6d9239e842cce95de00",
+        "size": 1616044
+      }
+    ]
+  },
+  {
+    "id": "blastocyst",
+    "name": "Human blastocyst dataset (Kromp et al. 2023)",
+    "full_name": "A human blastocyst dataset including clinical annotations to benchmark deep learning architectures for in vitro fertilization, figshare v3",
+    "used_for": "oocyte",
+    "proxy_note": "Embryo (day-5 blastocyst) images, NOT oocytes. Used as an oocyte-side proxy because no public human oocyte image dataset with quality labels was found.",
+    "url": "https://doi.org/10.6084/m9.figshare.20123153.v3",
+    "doi": "10.6084/m9.figshare.20123153.v3",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_source": "License shown on the live figshare page https://figshare.com/articles/figure/Blastocyst_dataset_zip/20123153 (checked 2026-12-08 in a browser); the descriptor article (Sci Data 10:271) is also CC BY 4.0",
+    "citation": "Kromp F., Wagner R., Balaban B., et al. (2023). An annotated human blastocyst dataset to benchmark deep learning architectures for in vitro fertilization. Scientific Data 10:271. doi:10.1038/s41597-023-02182-3",
+    "n_images": 2344,
+    "files": [
+      {
+        "filename": "Blastocyst_Dataset.zip",
+        "url": "https://ndownloader.figshare.com/files/39348899",
+        "md5": "d19532b4b6bc4792b44738b8930d9ad2",
+        "size": 624187378
+      }
+    ]
+  }
+]

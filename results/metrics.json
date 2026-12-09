@@ -1,0 +1,236 @@
+{
+ "models": {
+  "sperm": {
+   "dataset": "hushem",
+   "task": "4-class sperm head morphology (HuSHeM); P(good) = P(normal)",
+   "classes": [
+    "normal",
+    "tapered",
+    "pyriform",
+    "amorphous"
+   ],
+   "good_classes": [
+    "normal"
+   ],
+   "input_size": [
+    3,
+    128,
+    128
+   ],
+   "n_train": 172,
+   "n_val": 0,
+   "n_test": 44,
+   "n_test_good": 11,
+   "test_good_rate": 0.25,
+   "accuracy": {
+    "value": 0.8863636363636364,
+    "ci95": [
+     0.7954545454545454,
+     0.9772727272727273
+    ]
+   },
+   "macro_f1": {
+    "value": 0.884812118827464,
+    "ci95": [
+     0.767430026869682,
+     0.9721362229102166
+    ]
+   },
+   "auc": {
+    "value": 0.9953673811983471,
+    "ci95": [
+     0.9851663215573586,
+     1.0
+    ],
+    "kind": "one-vs-rest macro ROC AUC"
+   },
+   "good_vs_not_auc": {
+    "value": 1.0,
+    "ci95": [
+     0.9999999999999999,
+     1.0
+    ]
+   },
+   "bootstrap_valid_resamples": 2000,
+   "backbone": "resnet18 (torchvision IMAGENET1K_V1)",
+   "selection": {
+    "backbone": "resnet18 (torchvision IMAGENET1K_V1)",
+    "input_size": 128,
+    "selection": "5-fold stratified CV, mean macro-F1",
+    "cv": {
+     "0.001": {
+      "macro_f1": 0.8058220305666127,
+      "auc": 0.9519344729344729,
+      "accuracy": 0.8073949579831933,
+      "folds": [
+       {
+        "macro_f1": 0.8273026315789473,
+        "auc": 0.9453347578347577,
+        "accuracy": 0.8285714285714286
+       },
+       {
+        "macro_f1": 0.9158496732026145,
+        "auc": 0.9871794871794872,
+        "accuracy": 0.9142857142857143
+       },
+       {
+        "macro_f1": 0.850812693498452,
+        "auc": 0.967323717948718,
+        "accuracy": 0.8529411764705882
+       },
+       {
+        "macro_f1": 0.7051169590643276,
+        "auc": 0.9468910256410257,
+        "accuracy": 0.7058823529411765
+       },
+       {
+        "macro_f1": 0.7300281954887218,
+        "auc": 0.9129433760683761,
+        "accuracy": 0.7352941176470589
+       }
+      ]
+     },
+     "0.0003": {
+      "macro_f1": 0.8242840557275543,
+      "auc": 0.9585039173789174,
+      "accuracy": 0.8255462184873948,
+      "folds": [
+       {
+        "macro_f1": 0.8014447884416924,
+        "auc": 0.933582621082621,
+        "accuracy": 0.8
+       },
+       {
+        "macro_f1": 0.8594771241830066,
+        "auc": 0.9754273504273503,
+        "accuracy": 0.8571428571428571
+       },
+       {
+        "macro_f1": 0.8227941176470588,
+        "auc": 0.9745566239316239,
+        "accuracy": 0.8235294117647058
+       },
+       {
+        "macro_f1": 0.8821486928104574,
+        "auc": 0.9518803418803419,
+        "accuracy": 0.8823529411764706
+       },
+       {
+        "macro_f1": 0.7555555555555555,
+        "auc": 0.9570726495726496,
+        "accuracy": 0.7647058823529411
+       }
+      ]
+     }
+    },
+    "chosen_lr": 0.0003,
+    "train_seconds": 309.7
+   },
+   "confusion_matrix": [
+    [
+     11,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     11,
+     0,
+     0
+    ],
+    [
+     0,
+     2,
+     10,
+     0
+    ],
+    [
+     0,
+     2,
+     1,
+     7
+    ]
+   ]
+  },
+  "oocyte": {
+   "dataset": "blastocyst",
+   "task": "binary blastocyst quality, good = Gardner >=3BB (embryo images used as an oocyte-side proxy, not oocytes)",
+   "classes": [
+    "good",
+    "not_good"
+   ],
+   "good_classes": [
+    "good"
+   ],
+   "input_size": [
+    3,
+    224,
+    224
+   ],
+   "n_train": 1212,
+   "n_val": 202,
+   "n_test": 279,
+   "n_test_good": 186,
+   "test_good_rate": 0.6666666666666666,
+   "accuracy": {
+    "value": 0.7275985663082437,
+    "ci95": [
+     0.6774193548387096,
+     0.7813620071684588
+    ]
+   },
+   "macro_f1": {
+    "value": 0.7157335907335908,
+    "ci95": [
+     0.6611340488910726,
+     0.7700712013331313
+    ]
+   },
+   "auc": {
+    "value": 0.8536246964967049,
+    "ci95": [
+     0.8029762493836637,
+     0.8996450068999441
+    ],
+    "kind": "binary ROC AUC"
+   },
+   "good_vs_not_auc": {
+    "value": 0.8536246964967049,
+    "ci95": [
+     0.8029762493836637,
+     0.8996450068999441
+    ]
+   },
+   "bootstrap_valid_resamples": 2000,
+   "backbone": "resnet18 (torchvision IMAGENET1K_V1)",
+   "selection": {
+    "backbone": "resnet18 (torchvision IMAGENET1K_V1)",
+    "input_size": 224,
+    "selection": "early stopping on validation ROC AUC",
+    "chosen_lr": 0.0003,
+    "best_epoch": 7,
+    "val_at_best": {
+     "val_macro_f1": 0.7285238146435867,
+     "val_auc": 0.9757525083612041,
+     "val_accuracy": 0.7524752475247525
+    },
+    "train_seconds": 316.3
+   },
+   "confusion_matrix": [
+    [
+     130,
+     56
+    ],
+    [
+     20,
+     73
+    ]
+   ]
+  }
+ },
+ "git_rev": "38a05ee40f52400808ac955714b2ac4b28ea150f",
+ "seed": 0,
+ "ci_level": 0.95,
+ "ci_method": "percentile bootstrap over test images, 2000 resamples"
+}
