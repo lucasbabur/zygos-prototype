@@ -79,6 +79,8 @@ def make_repo(d: Path, good: bool):
     (d / "evidence/REPORT.md").write_text(
         "# Report\nRepo https://github.com/lucasbabur/zygos-prototype Demo https://demo.example rev abc1234\n"
         + ("A1 A2 A3 A4 A5\nML reviewer: PASS\nQA reviewer: PASS\n[shot](journey-1440.png)\n" if good else "A1 A2 TODO\n[shot](missing.png)\n"))
+    (d / "app/run_local.sh").write_text(
+        f'exec python3 {HERE / "fixtures/mock_app.py"} "$1" good\n' if good else 'echo boom; exit 1\n')
     git_repo(d)
 
 
@@ -103,6 +105,10 @@ with tempfile.TemporaryDirectory(prefix="zygos-selftest-") as tmp:
         run(f"{script} good", [script, str(good), *extra], True)
         run(f"{script} bad", [script, str(bad), *extra], False)
         run(f"{script} missing", [script, str(empty), *extra], False)
+
+    run("check_app_local.py good", ["check_app_local.py", str(good), "--no-browser"], True)
+    run("check_app_local.py bad", ["check_app_local.py", str(bad), "--no-browser"], False)
+    run("check_app_local.py missing", ["check_app_local.py", str(empty), "--no-browser"], False)
 
     procs = {}
     try:
