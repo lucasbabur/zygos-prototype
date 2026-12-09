@@ -95,10 +95,14 @@ metrics, pair-score formula) and `samples/` with held-out **test** images per ki
 
 ## Demo app
 
-The demo in `app/` lets you pick bundled held-out test images or upload up to 8 sperm and 8 oocyte-side
+The demo in `app/` lets you pick bundled held-out test images ("Use sample images" loads 2 good-labelled and
+2 not-good-labelled images per kind, chosen by dataset label) or upload up to 8 sperm and 8 oocyte-side
 images (5 MB each). Both ONNX models run on CPU with onnxruntime. For each gamete it shows P(good)
 (softmax summed over the model card's "good" classes), the class probabilities, an occlusion-sensitivity
-map (P(good) re-computed with each of 6×6 patches replaced by the dataset mean; brighter = larger drop),
+map (P(good) re-computed with each of 6×6 patches replaced by the ImageNet normalisation mean; colour
+is scaled on the absolute drop in P(good), 0 to 0.5, the same for every image, so a brighter patch always
+means a larger drop; when no patch lowers P(good) by 0.02 or more the map is drawn flat and dimmed and
+captioned "no single patch changes this score", in the per-gamete cards and the pair-row thumbnails),
 and descriptive image features that the score does not use (sperm: head area, ellipticity; egg side:
 circularity, texture contrast). Every sperm × oocyte pair is ranked by `sqrt(q_sperm * q_oocyte)`, and each
 row states both qualities and which side limits the pair. The egg-side model is an embryo (blastocyst)

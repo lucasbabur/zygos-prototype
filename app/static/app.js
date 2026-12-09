@@ -4,13 +4,14 @@
 const KINDS = ["sperm", "oocyte"];
 const MAX_PER_KIND = 8;
 const MAX_BYTES = 5 * 1024 * 1024;
-const SAMPLES_PER_KIND = 4;
+const SAMPLES_PER_LABEL = 2;  // "Use sample images": 2 good-labelled + 2 not-good-labelled per kind
 const KIND_LABEL = { sperm: "sperm", oocyte: "oocyte-side" };
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const state = { sperm: [], oocyte: [], meta: null, samples: null, busy: false };
 let nextKey = 1;
 let samplesPromise = null;
+let metaPromise = null;
 
 // Build DOM nodes without innerHTML so file names can never inject markup.
 function h(tag, attrs = {}, ...children) {
@@ -26,8 +27,11 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-const pct = q => (q * 100).toFixed(q >= 0.995 || q < 0.005 ? 0 : 1) + "%";
-const fmt = q => q.toFixed(2);
+// Values below 0.01 keep 3 significant figures so a formula never contradicts its own result
+// (√(0.00 × 0.86) = 0.01); below 0.001 they read "<0.001".
+const fmt = q => q >= 0.01 ? q.toFixed(2) : q === 0 ? "0" : q < 0.001 ? "<0.001" : q.toPrecision(3);
+const pct = q => q > 0 && q < 0.001 ? "<0.1%" : (q * 100).toFixed(q >= 0.995 ? 0 : 1) + "%";
+const FLAT_NOTE = "no single patch changes this score";
 
 function setMsg(text, isError = false) {
   const m = $("#form-msg");
@@ -91,11 +95,16 @@ function loadSamples() {
 
 async function useSamples() {
   try {
-    const s = await loadSamples();
+    const [s, m] = await Promise.all([loadSamples(), loadMeta()]);
+    if (!m) throw new Error("model details are unavailable");
     for (const kind of KINDS) {
       state[kind] = state[kind].filter(x => x.source !== "sample");
-      const room = Math.max(0, Math.min(SAMPLES_PER_KIND, MAX_PER_KIND - state[kind].length));
-      for (const smp of s[kind].slice(0, room)) {
+      // Balanced by dataset label: first 2 good-labelled and first 2 not-good-labelled held-out images.
+      const good = new Set(m.models[kind].good_classes);
+      const pick = [...s[kind].filter(x => good.has(x.label)).slice(0, SAMPLES_PER_LABEL),
+                    ...s[kind].filter(x => !good.has(x.label)).slice(0, SAMPLES_PER_LABEL)];
+      const room = Math.max(0, MAX_PER_KIND - state[kind].length);
+      for (const smp of pick.slice(0, room)) {
         state[kind].push({ key: nextKey++, source: "sample", id: smp.id, name: smp.id, label: smp.label, url: smp.url });
       }
     }
@@ -153,16 +162,19 @@ function limitSentence(e) {
 function pairRow(p, gm) {
   const s = gm[p.sperm_id], o = gm[p.oocyte_id];
   const e = p.explanation;
-  const fig = (g, label) => h("figure", {},
+  const fig = (g, label) => h("figure", { class: g.saliency_flat ? "flat" : null },
     h("img", { src: g.saliency_png, "data-testid": "saliency", width: "76", height: "76",
-      alt: `Occlusion saliency map over ${label} ${g.name}; brighter patches lower P(good) most when covered` }),
-    h("figcaption", { text: g.name }));
+      alt: g.saliency_flat ? `Flat occlusion map over ${label} ${g.name}: ${FLAT_NOTE}`
+        : `Occlusion saliency map over ${label} ${g.name}; brighter patches lower P(good) most when covered` }),
+    h("figcaption", { text: g.saliency_flat ? `${g.name} · flat` : g.name }));
+  const flat = [s, o].filter(g => g.saliency_flat).map(g => g.name);
   return h("li", { class: `pair card${p.rank <= 3 ? " top" : ""}`, "data-testid": "pair-row" },
     h("div", { class: "rank" }, `${p.rank}`, h("small", { text: "rank" })),
     h("div", { class: "pair-thumbs" }, fig(s, "sperm"), h("span", { class: "x", "aria-hidden": "true", text: "×" }), fig(o, "oocyte-side image")),
     h("div", { class: "pair-expl", "data-testid": "pair-explanation" },
       h("p", { class: "eq", text: `√(q_sperm × q_oocyte) = √(${fmt(e.sperm_quality)} × ${fmt(e.oocyte_quality)}) = ${fmt(p.score)}` }),
       h("p", { text: limitSentence(e) }),
+      flat.length ? h("p", { class: "flat-note", text: `Flat map for ${flat.join(" and ")}: ${FLAT_NOTE}.` }) : null,
       h("div", { class: "chips" },
         h("span", { class: `chip${e.limiting_side === "sperm" ? " limit" : ""}`, text: `sperm ${s.name} · ${pct(e.sperm_quality)}${e.limiting_side === "sperm" ? " · limits" : ""}` }),
         h("span", { class: `chip${e.limiting_side === "oocyte" ? " limit" : ""}`, text: `oocyte ${o.name} · ${pct(e.oocyte_quality)}${e.limiting_side === "oocyte" ? " · limits" : ""}` }))),
@@ -177,14 +189,17 @@ function gameteCard(g) {
   const good = new Set(model ? model.good_classes : []);
   const kindLabel = g.kind === "sperm" ? "sperm" : "oocyte-side image";
   const feats = Object.entries(g.features).filter(([k]) => k !== "segmented");
-  return h("article", { class: "card gamete", "aria-label": `${kindLabel} ${g.name}` },
-    h("img", { src: g.saliency_png, "data-testid": "saliency", loading: "lazy",
-      alt: `Occlusion saliency over ${kindLabel} ${g.name}: brighter areas are where covering the image lowers P(good) most` }),
+  return h("article", { class: `card gamete${g.saliency_flat ? " flat" : ""}`, "aria-label": `${kindLabel} ${g.name}` },
+    h("figure", { class: "g-map" },
+      h("img", { src: g.saliency_png, "data-testid": "saliency", loading: "lazy",
+        alt: g.saliency_flat ? `Flat occlusion map over ${kindLabel} ${g.name}: ${FLAT_NOTE}`
+          : `Occlusion saliency over ${kindLabel} ${g.name}: brighter areas are where covering the image lowers P(good) most` }),
+      g.saliency_flat ? h("figcaption", { text: FLAT_NOTE }) : null),
     h("div", { class: "g-head" },
       h("div", {}, h("p", { class: "k", text: g.kind === "sperm" ? "Sperm" : "Oocyte side" }), h("h3", { text: g.name })),
-      h("p", { class: "g-q" }, fmt(g.quality), h("small", { text: "P(good)" }))),
+      h("p", { class: `g-q${fmt(g.quality).length > 4 ? " long" : ""}` }, fmt(g.quality), h("small", { text: "P(good)" }))),
     h("p", { class: "g-sub", text: `Predicted ${g.predicted_class}` + (g.true_label ? ` · dataset label ${g.true_label}` : "") +
-      ` · covering one patch lowers P(good) by up to ${fmt(g.saliency_max_drop)}` }),
+      (g.saliency_flat ? ` · no patch lowers P(good) by 0.02 or more` : ` · covering one patch lowers P(good) by up to ${fmt(g.saliency_max_drop)}`) }),
     h("dl", { class: "probs" }, Object.entries(g.class_probs).map(([c, p]) =>
       h("div", { class: `prob${good.has(c) ? " good" : ""}` },
         h("dt", { text: c + (good.has(c) ? " ✓" : "") }),
@@ -248,7 +263,12 @@ async function score() {
 }
 
 // ---------- meta ----------
-async function loadMeta() {
+function loadMeta() {
+  metaPromise = metaPromise || fetchMeta();
+  return metaPromise;
+}
+
+async function fetchMeta() {
   try {
     const m = await getJSON("/api/meta");
     state.meta = m;
@@ -262,8 +282,11 @@ async function loadMeta() {
       return [h("dt", { text: md.display_name }),
         h("dd", {}, `Dataset `, h("code", { text: md.dataset }), ` · classes ${md.classes.join(", ")} · “good” = ${md.good_classes.join(", ")} · ${metrics}.`)];
     }));
+    return m;
   } catch (e) {
+    metaPromise = null;
     setMsg(`Could not load model details: ${e.message}`, true);
+    return null;
   }
 }
 
