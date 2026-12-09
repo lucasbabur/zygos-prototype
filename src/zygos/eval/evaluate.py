@@ -75,6 +75,7 @@ def evaluate_all() -> dict:
     splits = load_splits()
     metrics = {"models": {}, "git_rev": git_rev(), "seed": SEED, "ci_level": 0.95,
                "ci_method": f"percentile bootstrap over test images, {N_BOOT} resamples"}
+    training = json.loads((RESULTS / "training.json").read_text())
     preds = {}
     for kind in ("sperm", "oocyte"):
         s = splits["models"][kind]
@@ -97,6 +98,8 @@ def evaluate_all() -> dict:
                     "kind": "binary ROC AUC" if len(classes) == 2 else "one-vs-rest macro ROC AUC"},
             "good_vs_not_auc": {"value": pm["good_auc"], "ci95": ci["good_auc"]},
             "bootstrap_valid_resamples": n_valid,
+            "backbone": training[kind]["backbone"],
+            "selection": {k: v for k, v in training[kind].items() if k not in ("history", "config")},
             "confusion_matrix": confusion_matrix(y, proba.argmax(1), labels=list(range(len(classes)))).tolist(),
         }
         preds[kind] = [{"id": e["id"], "label": e["label"], "good": bool(g), "q_good": float(qq),

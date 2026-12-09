@@ -1,0 +1,107 @@
+# Zygos prototype
+
+**Research prototype, not for clinical use.**
+
+Zygos is an IVF + AI idea: score sperm–oocyte ("two-cell") compatibility before fertilization so
+embryologists can pick better pairs. This repository is an honest, reproducible prototype of that idea
+built only from public data: two per-gamete image-quality models, a documented pair score that combines
+them, a selection simulation, and a demo web app that ranks every pair.
+
+No public dataset has labelled sperm–oocyte pair outcomes, so the pair compatibility score is a documented combination of per-gamete quality models, not a model trained on real pair outcomes.
+
+## Contents
+
+1. [Reproduce](#reproduce)
+2. [Research: data, models, pair score](#research)
+3. [Results](#results)
+4. [Model bundle](#model-bundle)
+5. [Repository layout](#repository-layout)
+
+## Reproduce
+
+One command, from a clean clone (needs [uv](https://docs.astral.sh/uv/), internet access and about
+1.5 GB of free disk; CPU only, roughly 30–45 minutes on a modern 8-core machine):
+
+```bash
+uv run zygos all
+```
+
+It runs, in order: `download` (scripted, checksum-verified downloads into `data/raw/`) → `preprocess`
+(labels, resizing, `results/splits.json`) → `train` (ResNet-18 fine-tuning, ONNX export) → `evaluate`
+(ONNX models on the untouched test splits, `results/metrics.json`) → `simulate`
+(`results/simulation.json`) → `export` (`artifacts/bundle/`) → `report` (`reports/RESULTS.md` and
+`reports/model_cards/`). Each step can also be run alone, e.g. `uv run zygos report`.
+Seeds are fixed (seed 0). Tests: `uv run pytest -q`.
+
+Archive extraction uses libarchive through `libarchive-c` (present on most Linux distributions and
+macOS; on Debian/Ubuntu `apt install libarchive13`).
+
+## Research
+
+### Data
+
+| Model | Dataset | License |
+|---|---|---|
+| Sperm | **HuSHeM** — Human Sperm Head Morphology dataset, https://data.mendeley.com/datasets/tt3yj2pf38/3 | CC BY 4.0 |
+| Oocyte-side proxy | **Human blastocyst dataset (Kromp et al. 2023)**, https://doi.org/10.6084/m9.figshare.20123153.v3 | CC BY 4.0 |
+
+Full citations, file checksums and the license sources are in `data/datasets.json`.
+
+The oocyte-side model is an **egg-side model trained on embryo (blastocyst) images as a proxy for
+oocyte quality**. We searched for a public human oocyte image dataset with quality labels and found
+none that is openly licensed; the blastocyst images are embryos, not oocytes, and the model's output on an
+oocyte image is not validated.
+
+### Models
+
+- **Sperm:** ResNet-18 (ImageNet) fine-tuned on HuSHeM's four consensus classes (normal, tapered,
+  pyriform, amorphous) at 128×128. Stratified 80/20 train/test split; the learning rate is chosen by
+  5-fold stratified cross-validation on the training split. P(good) = P(normal).
+- **Oocyte-side proxy:** ResNet-18 fine-tuned at 224×224 on a binary Gardner label, good = ≥3BB. Tested
+  on the dataset's gold-standard consensus split; training images that share a patient/cycle prefix or
+  identical pixels with any test image are removed, so the test is patient-disjoint.
+- Metrics: accuracy, macro-F1 and ROC AUC (one-vs-rest macro for the 4-class model) on the held-out
+  test sets, each with a 2000-resample bootstrap interval.
+
+### Pair score
+
+`score = sqrt(q_sperm * q_oocyte)`, the geometric mean of the two models' P(good), implemented in
+`src/zygos/pair/score.py` (pure numpy, shared with the app). Rationale: it is symmetric, bounded in 0–1,
+monotone in each input, keeps the ranking of the product (P(both good) under independence) and is
+non-compensatory, so one poor gamete pulls the pair down. Failure modes: it has no interaction term (the
+best pair is always the best sperm with the best oocyte-side image), it inherits each model's
+miscalibration and dataset shift, and the oocyte side is a proxy.
+
+### The "+25%" claim
+
+The project's "+25%" figure is only reproduced as a labelled **simulation on held-out per-gamete labels,
+not a clinical outcome**: simulated cohorts of k sperm × m oocyte-side test images, top-ranked pair vs a
+random pair, success = both gametes carry a good label. The numbers and whether they support, exceed or
+fall short of +25% are in `reports/RESULTS.md`.
+
+## Results
+
+`reports/RESULTS.md` is generated from `results/metrics.json` and `results/simulation.json` by
+`uv run zygos report`; model cards are in `reports/model_cards/`. No number in the report is typed by hand.
+
+## Model bundle
+
+`uv run zygos all` writes `artifacts/bundle/` (gitignored; published as a release asset):
+`sperm.onnx`, `oocyte.onnx`, `meta.json` (classes, good classes, input size, normalization, test
+metrics, pair-score formula) and `samples/` with held-out **test** images per kind plus
+`samples/index.json` (label and attribution for each). The demo app reads it from `ZYGOS_BUNDLE_DIR`.
+
+## Repository layout
+
+```
+src/zygos/      data/ (download, preprocess)  train/  eval/ (evaluate, simulate, report)  pair/  export/
+data/datasets.json   dataset registry (URL, license, checksums)
+results/        splits.json, training.json, metrics.json, test_predictions.json, simulation.json
+reports/        RESULTS.md, model_cards/
+tests/          split leakage and pair-score property tests
+app/            demo web app
+checks/         acceptance gates
+```
+
+Dataset credits: HuSHeM by Shaker et al. (CC BY 4.0); human blastocyst dataset by Kromp et al. 2023
+(CC BY 4.0). Images in `artifacts/bundle/samples/` are unmodified copies converted to PNG.
