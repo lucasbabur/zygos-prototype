@@ -96,6 +96,17 @@ def _metrics_section(metrics: dict) -> list[str]:
               + "; ".join(f"{k}: {m['auc']['kind']}" for k, m in metrics["models"].items())
               + ". Good-vs-not AUC scores P(good), the quantity the pair score uses.", ""]
     for kind, m in metrics["models"].items():
+        g = m["good_vs_not_auc"]
+        if g["ci95"][1] - g["ci95"][0] < 1e-9:
+            lines += [f"The {kind} good-vs-not AUC of {f3(g['value'])} means P(good) separated the "
+                      f"{m['n_test_good']} good test images perfectly from the rest; with so few images the "
+                      "bootstrap interval collapses to a point and says nothing about performance on new "
+                      "data. Treat it as \"high on this small test set\", not as perfect.", ""]
+    oo = metrics["models"]["oocyte"]
+    lines += [f"Oocyte-side accuracy ({f3(oo['accuracy']['value'])}) should be read against the "
+              f"{pct(oo['test_good_rate'])} good rate of its test set: always answering \"good\" would score "
+              "that much. The model's value is in ranking (AUC), which is what the pair score uses.", ""]
+    for kind, m in metrics["models"].items():
         lines += [f"Confusion matrix, {kind} (rows = true, columns = predicted; order: "
                   f"{', '.join(m['classes'])}):", "", "```"]
         lines += ["  ".join(f"{v:4d}" for v in row) for row in m["confusion_matrix"]]
@@ -214,14 +225,16 @@ def _model_cards(metrics: dict, ds: dict) -> None:
             f"- Good-vs-not AUC of P(good): {ci3(m['good_vs_not_auc'])}",
             f"- n_test = {m['n_test']} ({m['n_test_good']} good)", "",
             "## Limitations",
-            "- Small, single-source dataset; wide intervals; no external validation.",
-            "- Probabilities are not calibrated.",
+            "- No external validation; probabilities are not calibrated.",
         ]
         if kind == "oocyte":
-            card.append("- Trained on embryo (blastocyst) images as a proxy for oocyte quality. It has never "
-                        "seen an oocyte; its outputs on oocyte images are not validated.")
+            card += ["- Trained on embryo (blastocyst) images as a proxy for oocyte quality. It has never "
+                     "seen an oocyte; its outputs on oocyte images are not validated.",
+                     "- Silver (single-embryologist) training labels vs gold (consensus) test labels.",
+                     "- Accuracy is near the majority-class rate; use it as a ranker (AUC), not a classifier."]
         else:
-            card.append("- No patient ids in HuSHeM: train/test may share patients.")
+            card += ["- Tiny dataset (216 images, one clinic, one microscope, one stain): wide intervals.",
+                     "- No patient ids in HuSHeM: train/test may share patients."]
         card += ["- Used inside a pair score that is a documented combination, not a model of pair outcomes:",
                  "", LIMITATION, ""]
         (out / f"{kind}.md").write_text("\n".join(card))
