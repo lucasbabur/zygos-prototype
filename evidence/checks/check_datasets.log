@@ -1,0 +1,29 @@
+  ok   data/datasets.json exists
+  ok   2 datasets registered (need ≥2)
+  ok   datasets cover sperm and oocyte (['oocyte', 'sperm'])
+  ok   HuSHeM: field id present
+  ok   HuSHeM: field name present
+  ok   HuSHeM: field used_for present
+  ok   HuSHeM: field url present
+  ok   HuSHeM: field license present
+  ok   HuSHeM: field license_url present
+  ok   HuSHeM: field citation present
+  ok   HuSHeM: license is named (CC BY 4.0)
+  ok   HuSHeM: name and URL cited in reports/RESULTS.md
+  ok   HuSHeM: name and URL cited in README.md
+  ok   HuSHeM: url resolves (200) https://data.mendeley.com/datasets/tt3yj2pf38/3
+  ok   HuSHeM: license_url resolves (200) https://creativecommons.org/licenses/by/4.0/
+  ok   Human blastocyst dataset (Kromp et al. 2023): field id present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field name present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field used_for present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field url present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field license present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field license_url present
+  ok   Human blastocyst dataset (Kromp et al. 2023): field citation present
+  ok   Human blastocyst dataset (Kromp et al. 2023): license is named (CC BY 4.0)
+  ok   Human blastocyst dataset (Kromp et al. 2023): name and URL cited in reports/RESULTS.md
+  ok   Human blastocyst dataset (Kromp et al. 2023): name and URL cited in README.md
+  ok   Human blastocyst dataset (Kromp et al. 2023): url resolves (202) https://doi.org/10.6084/m9.figshare.20123153.v3
+  ok   Human blastocyst dataset (Kromp et al. 2023): license_url resolves (200) https://creativecommons.org/licenses/by/4.0/
+datasets: PASS (27 ok, 0 failed)
+exit=0

@@ -1,0 +1,14 @@
+  ok   2 app html/css files
+  ok   landing token #0a0506 used
+  ok   landing token #ff2a3d used
+  ok   landing token #9b0f1f used
+  ok   landing token #ff6b5a used
+  ok   landing token #f6ecec used
+  ok   font fraunces loaded
+  ok   font inter tight loaded
+  ok   font jetbrains mono loaded
+  ok   body background is dark (['#0a0506'])
+  ok   off-palette hex colours limited (≤6): []
+  ok   disclaimer present in markup
+brand: PASS (12 ok, 0 failed)
+exit=0

@@ -1,0 +1,61 @@
+  ok   app/run_local.sh exists
+  ok   server healthy on http://127.0.0.1:52351 (log: app/.run_local.log)
+  ok   GET / → 200
+  ok   GET / shows disclaimer + limitation
+  ok   /healthz ok (200)
+  ok   /healthz lists both models
+  ok   /api/samples has ≥3 sperm and ≥3 oocyte (200)
+  ok   sperm sample image served (200, 6300 bytes)
+  ok   oocyte sample image served (200, 267500 bytes)
+  ok   POST /api/score with 3+3 samples → 200
+  ok   6 gametes scored (6)
+  ok   every sperm×oocyte pair returned (9 expected, got 9)
+  ok   pair scores in [0,1]
+  ok   pairs sorted by score desc
+  ok   ranks are 1..N
+  ok   every pair has an explanation text + method
+  ok   every gamete has a decodable PNG saliency map
+  ok   gamete quality + class_probs present
+  ok   model outputs vary across images (6 distinct qualities) — not a constant stub
+  ok   response carries limitation + disclaimer
+  ok   scoring is deterministic
+  ok   corrupt upload → 4xx, not 500 (400)
+live-api: PASS (20 ok, 0 failed)
+
+  ok   check_live_api.py against local app
+  ok   agent-browser installed
+-- viewport 1440x900
+  ok   [1440] open http://127.0.0.1:52351
+  ok   [1440] use-samples button visible
+  ok   [1440] disclaimer visible
+  ok   [1440] limitation visible
+  ok   [1440] click use-samples
+  ok   [1440] click score
+  ok   [1440] ranked pairs rendered
+  ok   [1440] ≥4 pair rows (16)
+  ok   [1440] every pair row has an explanation
+  ok   [1440] saliency maps loaded (40)
+  ok   [1440] no horizontal overflow (0px)
+  ok   [1440] no captured page errors (0)
+  ok   [1440] results screenshot saved
+  ok   [1440] full-page screenshot saved
+-- viewport 375x812
+  ok   [375] open http://127.0.0.1:52351
+  ok   [375] use-samples button visible
+  ok   [375] disclaimer visible
+  ok   [375] limitation visible
+  ok   [375] click use-samples
+  ok   [375] click score
+  ok   [375] ranked pairs rendered
+  ok   [375] ≥4 pair rows (16)
+  ok   [375] every pair row has an explanation
+  ok   [375] saliency maps loaded (40)
+  ok   [375] no horizontal overflow (0px)
+  ok   [375] no captured page errors (0)
+  ok   [375] results screenshot saved
+  ok   [375] full-page screenshot saved
+e2e-journey: PASS (29 ok, 0 failed)
+
+  ok   e2e_journey.py against local app (screenshots in app/.shots/)
+app-local: PASS (4 ok, 0 failed)
+exit=0

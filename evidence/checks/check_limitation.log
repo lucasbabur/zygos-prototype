@@ -1,0 +1,12 @@
+  ok   app index.html found (['app/static/index.html'])
+  ok   reports/RESULTS.md: canonical limitation sentence
+  ok   README.md: canonical limitation sentence
+  ok   README.md: clinical disclaimer
+  ok   app/static/index.html: canonical limitation sentence
+  ok   app/static/index.html: clinical disclaimer
+  ok   reports/RESULTS.md: no positive claim of real pair labels: 'per-gamete quality models, not a model trained on real pair'
+  ok   reports/RESULTS.md: no positive claim of real pair labels: 'per-gamete quality models, not a model trained on real pair'
+  ok   README.md: no positive claim of real pair labels: 'per-gamete quality models, not a model trained on real pair'
+  ok   app/static/index.html: no positive claim of real pair labels: 'per-gamete quality models, not a model trained on real pair'
+limitation: PASS (10 ok, 0 failed)
+exit=0
