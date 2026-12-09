@@ -18,6 +18,4 @@
   ok   response carries limitation + disclaimer
   ok   scoring is deterministic
   ok   corrupt upload → 4xx, not 500 (400)
-  ok   upload path scores uploaded file (200)
-live-api: PASS (21 ok, 0 failed)
-exit=0
+live-api: PASS (20 ok, 0 failed)
