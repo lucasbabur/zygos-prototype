@@ -1,5 +1,5 @@
   ok   app/run_local.sh exists
-  ok   server healthy on http://127.0.0.1:43683 (log: app/.run_local.log)
+  ok   server healthy on http://127.0.0.1:57969 (log: app/.run_local.log)
   ok   GET / → 200
   ok   GET / shows disclaimer + limitation
   ok   /healthz ok (200)

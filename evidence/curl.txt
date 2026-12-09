@@ -1,33 +1,33 @@
-# curl -sI https://zygos-prototype.vercel.app/  (2026-12-09T04:49:33Z)
+# curl -sI https://zygos-prototype.vercel.app/  (2026-12-09T05:06:31Z)
 HTTP/2 200 
 accept-ranges: bytes
 age: 0
 cache-control: public, max-age=0, must-revalidate
 content-type: text/html; charset=utf-8
-date: Wed, 09 Dec 2026 04:49:08 GMT
+date: Wed, 09 Dec 2026 05:05:32 GMT
 etag: "ae14c6129ce91a7e52eee941b2a78b85"
 last-modified: Sat, 20 Oct 2018 01:46:40 GMT
 server: Vercel
 strict-transport-security: max-age=63072000; includeSubDomains; preload
 x-vercel-cache: MISS
-x-vercel-id: gru1::iad1::7j2kb-1796791773655-f6be80b14c6d
+x-vercel-id: gru1::iad1::vqbkq-1796792791263-5fca2d0a3d0f
 content-length: 7923
 
 
-# curl -sI https://zygos-prototype.vercel.app/healthz  (2026-12-09T04:49:33Z)
+# curl -sI https://zygos-prototype.vercel.app/healthz  (2026-12-09T05:06:31Z)
 HTTP/2 200 
 age: 0
 cache-control: public, max-age=0, must-revalidate
 content-type: application/json
-date: Wed, 09 Dec 2026 04:49:08 GMT
+date: Wed, 09 Dec 2026 05:05:32 GMT
 server: Vercel
 strict-transport-security: max-age=63072000; includeSubDomains; preload
 x-vercel-cache: MISS
-x-vercel-id: gru1::iad1::kj948-1796791773864-dfe9ecd68f64
+x-vercel-id: gru1::iad1::t4mdh-1796792791479-954771cabb65
 content-length: 67
 
 
-# curl -sI https://lucasbabur.github.io/ivf-ai-landing/  (2026-12-09T04:49:33Z)
+# curl -sI https://lucasbabur.github.io/ivf-ai-landing/  (2026-12-09T05:06:31Z)
 HTTP/2 200 
 server: GitHub.com
 content-type: text/html; charset=utf-8
@@ -41,14 +41,21 @@ x-proxy-cache: MISS
 x-github-request-id: 28D0:5A32D:409D6:4ADB9:6B18DCE8
 x-github-edge-region: brazilsouth
 accept-ranges: bytes
-date: Wed, 09 Dec 2026 04:49:34 GMT
+date: Wed, 09 Dec 2026 05:06:31 GMT
 via: 1.1 varnish
-age: 245
-x-served-by: cache-gig2250034-GIG
+age: 31
+x-served-by: cache-gig2250051-GIG
 x-cache: HIT
 x-cache-hits: 1
-x-timer: S1796791774.033492,VS0,VE1
+x-timer: S1796792792.656720,VS0,VE2
 vary: Accept-Encoding
-x-fastly-request-id: 3c5ddae66b5c5c7d92b9ed93fff0ca26783c20e0
+x-fastly-request-id: e0fe3f87026d6391ff161438bdec8957dff3b8c0
 content-length: 37146
 
+
+# curl -s https://lucasbabur.github.io/ivf-ai-landing/ | grep zygos-prototype.vercel.app  (2026-12-09T05:06:31Z)
+<a href="https://zygos-prototype.vercel.app" class="btn btn-ghost">Try the prototype</a>
+<a href="https://zygos-prototype.vercel.app" class="btn btn-ghost">Try the prototype <span class="arr">→</span></a>
+
+# curl -s https://zygos-prototype.vercel.app/healthz  (2026-12-09T05:06:31Z)
+{"status":"ok","models":{"sperm":"2026.12.0","oocyte":"2026.12.0"}}
