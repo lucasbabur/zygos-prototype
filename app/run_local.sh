@@ -20,5 +20,7 @@ if [ -z "${ZYGOS_BUNDLE_DIR:-}" ]; then
   fi
 fi
 export ZYGOS_BUNDLE_DIR
+# The pair score is the shared research module src/zygos/pair/score.py.
+export PYTHONPATH="$APP/../src${PYTHONPATH:+:$PYTHONPATH}"
 echo "zygos: bundle $ZYGOS_BUNDLE_DIR, http://127.0.0.1:$PORT"
 exec "$APP/.venv/bin/python" -m uvicorn server.main:app --app-dir "$APP" --host 127.0.0.1 --port "$PORT"

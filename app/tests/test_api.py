@@ -16,12 +16,13 @@ if not (DEV / "meta.json").is_file():
     subprocess.run([sys.executable, str(APP / "dev/make_dev_bundle.py"), str(DEV)], check=True)
 os.environ.setdefault("ZYGOS_BUNDLE_DIR", str(DEV))
 sys.path.insert(0, str(APP))
+sys.path.insert(0, str(APP.parent / "src"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
 from server import features  # noqa: E402
 from server.main import DISCLAIMER, LIMITATION, app  # noqa: E402
-from server.pair import pair_score  # noqa: E402
+from zygos.pair.score import pair_score  # noqa: E402
 
 client = TestClient(app)
 

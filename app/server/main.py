@@ -14,10 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from .inference import GameteModel
-from .pair import FORMULA, METHOD, pair_score
+from zygos.pair.score import FORMULA, LIMITATION, METHOD, pair_score
 
-LIMITATION = ("No public dataset has labelled sperm–oocyte pair outcomes, so the pair compatibility score is a "
-              "documented combination of per-gamete quality models, not a model trained on real pair outcomes.")
 DISCLAIMER = "Research prototype, not for clinical use."
 KINDS = ("sperm", "oocyte")
 MAX_PER_KIND = 8
@@ -169,7 +167,7 @@ async def score(sperm: list[UploadFile] = File(default=[]), oocyte: list[UploadF
     for s in by_kind["sperm"]:
         for o in by_kind["oocyte"]:
             qs, qo = s["quality"], o["quality"]
-            sc = pair_score(qs, qo)
+            sc = float(pair_score(qs, qo))
             limiting = "sperm" if qs < qo else "oocyte" if qo < qs else "neither"
             lim_text = ("Both sides are equal, so neither limits the pair." if limiting == "neither" else
                         f"The {'sperm' if limiting == 'sperm' else 'oocyte-side (embryo proxy)'} quality "

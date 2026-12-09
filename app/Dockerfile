@@ -14,6 +14,9 @@ COPY app/fetch_bundle.py ./fetch_bundle.py
 RUN python fetch_bundle.py "$BUNDLE_URL" /srv/bundle && rm fetch_bundle.py
 
 COPY app/server ./server
+# Shared pair score (numpy only), the same file the research report uses.
+COPY src/zygos/__init__.py ./zygos/__init__.py
+COPY src/zygos/pair ./zygos/pair
 COPY app/static ./static
 
 RUN useradd --create-home --uid 10001 zygos

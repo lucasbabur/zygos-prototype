@@ -3,4 +3,6 @@
 !app/fetch_bundle.py
 !app/server/**
 !app/static/**
+!src/zygos/__init__.py
+!src/zygos/pair/**
 **/__pycache__
