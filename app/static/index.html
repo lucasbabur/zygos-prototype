@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zygos — pair ranking prototype</title>
+<meta name="description" content="Zygos research prototype: per-gamete quality models score sperm and oocyte-side images and rank every pair by a documented formula.">
+<meta name="theme-color" content="#0a0506">
+<script>
+  window.__zygosErrors = [];
+  window.addEventListener("error", e => window.__zygosErrors.push(String(e.message || e.type)));
+  window.addEventListener("unhandledrejection", e => window.__zygosErrors.push(String((e.reason && e.reason.message) || e.reason)));
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='none' stroke='%23ff2a3d' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='16' r='9' fill='none' stroke='%23ff6b5a' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<a class="skip" href="#choose">Skip to the demo</a>
+
+<nav>
+  <div class="wrap navrow">
+    <a href="https://lucasbabur.github.io/ivf-ai-landing/" class="logo" aria-label="Zygos home page">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="none" stroke="#ff2a3d" stroke-width="1.6"/><circle cx="20" cy="16" r="9" fill="none" stroke="#ff6b5a" stroke-width="1.6"/><circle cx="16" cy="16" r="2.2" fill="#fff"/></svg>
+      Zygos <span class="tag">prototype</span>
+    </a>
+    <a class="btn btn-ghost btn-sm" href="https://lucasbabur.github.io/ivf-ai-landing/"><span aria-hidden="true">←</span> Back to Zygos</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Research prototype · <span id="model-version">models loading</span></p>
+    <h1>Two cells. <em>Ranked.</em></h1>
+    <p class="lede">Pick bundled held-out test images or upload your own. A trained model scores each gamete, and <strong>every sperm × oocyte pair</strong> is ranked by a documented formula, with the evidence behind each score.</p>
+    <div class="notice" role="note">
+      <p class="notice-disclaimer" data-testid="disclaimer"><span class="dot" aria-hidden="true"></span>Research prototype, not for clinical use.</p>
+      <p class="notice-limitation" data-testid="limitation">No public dataset has labelled sperm–oocyte pair outcomes, so the pair compatibility score is a documented combination of per-gamete quality models, not a model trained on real pair outcomes.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="choose" class="wrap section" aria-labelledby="choose-title">
+    <div class="sec-num">01 <span>Choose gametes</span></div>
+    <h2 id="choose-title">Up to eight of <em>each kind.</em></h2>
+
+    <div class="kinds">
+      <article class="card kind" data-kind="sperm" aria-labelledby="sperm-title">
+        <header class="kind-head">
+          <div>
+            <p class="k">Sperm</p>
+            <h3 id="sperm-title" class="model-name" data-model-name="sperm">Sperm model</h3>
+          </div>
+          <p class="count" aria-live="polite"><span data-count="sperm">0</span> / 8</p>
+        </header>
+        <ul class="thumbs" data-thumbs="sperm" aria-label="Selected sperm images"></ul>
+        <p class="thumbs-empty" data-empty="sperm">No sperm images yet.</p>
+        <div class="file">
+          <input id="upload-sperm" class="file-input" type="file" accept="image/*" multiple data-testid="upload-sperm" data-kind="sperm">
+          <label for="upload-sperm" class="btn btn-ghost">Upload sperm images</label>
+          <span class="hint">PNG, JPEG, BMP or TIFF · 5 MB max each</span>
+        </div>
+      </article>
+
+      <article class="card kind" data-kind="oocyte" aria-labelledby="oocyte-title">
+        <header class="kind-head">
+          <div>
+            <p class="k">Oocyte side</p>
+            <h3 id="oocyte-title" class="model-name" data-model-name="oocyte">Oocyte-side model</h3>
+          </div>
+          <p class="count" aria-live="polite"><span data-count="oocyte">0</span> / 8</p>
+        </header>
+        <ul class="thumbs" data-thumbs="oocyte" aria-label="Selected oocyte-side images"></ul>
+        <p class="thumbs-empty" data-empty="oocyte">No oocyte-side images yet.</p>
+        <div class="file">
+          <input id="upload-oocyte" class="file-input" type="file" accept="image/*" multiple data-testid="upload-oocyte" data-kind="oocyte">
+          <label for="upload-oocyte" class="btn btn-ghost">Upload oocyte-side images</label>
+          <span class="hint">PNG, JPEG, BMP or TIFF · 5 MB max each</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="use-samples" data-testid="use-samples">Use sample images</button>
+      <button type="button" class="btn btn-primary" id="score" data-testid="score">Score every pair <span class="arr" aria-hidden="true">→</span></button>
+      <button type="button" class="btn btn-text" id="clear">Clear</button>
+    </div>
+    <p id="form-msg" class="form-msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="results" class="wrap section" aria-labelledby="results-title" aria-busy="false">
+    <div class="sec-num">02 <span>Ranked pairs</span></div>
+    <h2 id="results-title" tabindex="-1">Every pair, <em>explained.</em></h2>
+    <div id="results-body">
+      <div class="state state-empty card">
+        <p class="state-title">No pairs yet.</p>
+        <p>Choose sample images or upload your own above, then press <b>Score every pair</b>. Each row will show the formula, both qualities, which side limits the pair, and where each model looked.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gametes" class="wrap section" aria-labelledby="gametes-title" hidden>
+    <div class="sec-num">03 <span>Each gamete</span></div>
+    <h2 id="gametes-title">What each model <em>saw.</em></h2>
+    <p class="sec-lede">The heat map is occlusion sensitivity: the model re-scores the image with each of 36 patches covered, and brighter patches are the ones whose removal lowers P(good) most. The image features below each card are descriptive only; the score does not use them.</p>
+    <div id="gamete-grid" class="gamete-grid"></div>
+  </section>
+
+  <section id="method" class="wrap section" aria-labelledby="method-title">
+    <div class="sec-num">04 <span>Method</span></div>
+    <h2 id="method-title">How the score <em>works.</em></h2>
+    <div class="method-grid">
+      <div class="card">
+        <p class="k">Pair score</p>
+        <p class="formula"><code id="formula">sqrt(q_sperm * q_oocyte)</code></p>
+        <p>q is each model's P(good): the softmax probability summed over the classes the model card calls good. The geometric mean is low whenever either gamete is weak, so the weaker side limits every pair.</p>
+      </div>
+      <div class="card" id="model-cards">
+        <p class="k">Models</p>
+        <dl class="models" id="models-dl"></dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p><b>Research prototype, not for clinical use.</b> Scores come from per-gamete models trained on public research datasets; they are not medical advice.</p>
+    <p class="foot-links"><a href="https://lucasbabur.github.io/ivf-ai-landing/">Zygos home</a> <span aria-hidden="true">·</span> <span id="attribution">Sample images: held-out test sets of the cited datasets.</span></p>
+  </div>
+</footer>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>
