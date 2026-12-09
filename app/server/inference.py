@@ -12,8 +12,12 @@ from PIL import Image
 
 from . import features
 
-GRID = 6           # occlusion grid: GRID x GRID patches, each replaced by the dataset mean
+GRID = 6           # occlusion grid: GRID x GRID patches, each replaced by the ImageNet normalisation mean
 OVERLAY_SIDE = 224  # longest side of the saliency overlay PNG
+# The overlay is scaled on the absolute drop in P(good), not per image, so maps are comparable across images
+# and a near-zero score cannot turn background noise into a bright hotspot.
+DROP_FULL_SCALE = 0.5  # a patch whose occlusion lowers P(good) by >= 0.5 gets the full colour ramp
+FLAT_BELOW = 0.02      # if no patch lowers P(good) by this much, the map is drawn flat and dimmed
 # Heat ramp in brand colours: crimson → scarlet → coral → near-white.
 RAMP = np.array([[0x9b, 0x0f, 0x1f], [0xff, 0x2a, 0x3d], [0xff, 0x6b, 0x5a], [0xf6, 0xec, 0xec]], np.float32)
 
@@ -22,6 +26,12 @@ def _softmax(z: np.ndarray) -> np.ndarray:
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
+
+
+def _png(rgb: np.ndarray) -> str:
+    buf = io.BytesIO()
+    Image.fromarray(rgb).save(buf, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 class GameteModel:
@@ -56,7 +66,7 @@ class GameteModel:
         batch = np.repeat(x[None], GRID * GRID, axis=0)
         for i in range(GRID):
             for j in range(GRID):
-                batch[i * GRID + j, :, ys[i]:ys[i + 1], xs[j]:xs[j + 1]] = 0.0  # 0 == dataset mean after normalisation
+                batch[i * GRID + j, :, ys[i]:ys[i + 1], xs[j]:xs[j + 1]] = 0.0  # 0 == ImageNet normalisation mean
         q = self._probs(batch)[:, self.good].sum(axis=1)
         return (base_q - q).reshape(GRID, GRID)
 
@@ -66,8 +76,9 @@ class GameteModel:
         size = (max(1, round(img.width * scale)), max(1, round(img.height * scale)))
         base = np.asarray(img.convert("L").resize(size, Image.BILINEAR), np.float32)[..., None] / 255.0
         base = np.concatenate([base * 0.62, base * 0.55, base * 0.56], axis=2) * 255  # dim, warm grey
-        peak = float(drop.max())
-        heat = np.clip(drop / peak, 0, 1) if peak > 1e-6 else np.zeros_like(drop)
+        if float(drop.max()) < FLAT_BELOW:  # flat map: no heat, image dimmed further
+            return _png((base * 0.55).clip(0, 255).astype(np.uint8))
+        heat = np.clip(drop / DROP_FULL_SCALE, 0, 1)
         h = np.asarray(Image.fromarray(heat.astype(np.float32), mode="F").resize(size, Image.BICUBIC), np.float32)
         h = np.clip(h, 0, 1)
         pos = h * (len(RAMP) - 1)
@@ -75,10 +86,7 @@ class GameteModel:
         t = (pos - lo)[..., None]
         color = RAMP[lo] * (1 - t) + RAMP[lo + 1] * t
         alpha = (0.85 * h ** 0.8)[..., None]
-        out = (base * (1 - alpha) + color * alpha).clip(0, 255).astype(np.uint8)
-        buf = io.BytesIO()
-        Image.fromarray(out).save(buf, format="PNG", optimize=True)
-        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+        return _png((base * (1 - alpha) + color * alpha).clip(0, 255).astype(np.uint8))
 
     def analyse(self, data: bytes, img: Image.Image) -> dict:
         key = hashlib.sha256(data).hexdigest()
@@ -95,6 +103,7 @@ class GameteModel:
                   "predicted_class": self.classes[int(np.argmax(probs))],
                   "saliency_png": self._overlay(img, drop),
                   "saliency_max_drop": round(float(max(drop.max(), 0.0)), 6),
+                  "saliency_flat": bool(drop.max() < FLAT_BELOW),
                   "features": features.compute(self.kind, img)}
         with self._lock:
             self._cache[key] = result

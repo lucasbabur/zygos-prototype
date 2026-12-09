@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -20,7 +21,7 @@ sys.path.insert(0, str(APP.parent / "src"))
 
 from fastapi.testclient import TestClient  # noqa: E402  (imported after the sys.path and bundle env setup above)
 
-from server import features  # noqa: E402  (imported after the sys.path and bundle env setup above)
+from server import features, inference  # noqa: E402  (imported after the sys.path and bundle env setup above)
 from server.main import DISCLAIMER, LIMITATION, app  # noqa: E402  (imported after the sys.path and bundle env setup above)
 from zygos.pair.score import pair_score  # noqa: E402  (imported after the sys.path and bundle env setup above)
 
@@ -116,3 +117,23 @@ def test_pair_score_properties():
     assert pair_score(1, 1) == 1 and pair_score(0, 0.9) == 0
     assert pair_score(0.25, 1) == pytest.approx(0.5)
     assert pair_score(0.3, 0.8) == pair_score(0.8, 0.3)
+
+
+def test_saliency_flat_flag_matches_max_drop():
+    sp, oo = _ids()
+    body = client.post("/api/score", data={"sample_ids": json.dumps(sp + oo)}).json()
+    for g in body["gametes"]:
+        assert g["saliency_flat"] == (g["saliency_max_drop"] < inference.FLAT_BELOW)
+
+
+def test_overlay_uses_absolute_scale():
+    img = Image.new("L", (60, 60), 128)
+    decode = lambda uri: np.asarray(Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))), np.float32)
+    tiny = np.zeros((inference.GRID, inference.GRID)); tiny[0, 0] = 0.01   # under FLAT_BELOW: flat, no hotspot
+    small = np.zeros_like(tiny); small[0, 0] = 0.05
+    large = np.zeros_like(tiny); large[0, 0] = 0.5
+    flat = decode(inference.GameteModel._overlay(img, tiny))
+    assert flat.std(axis=(0, 1)).max() < 1e-6  # every pixel the same dimmed grey
+    # Per-image normalisation would make these identical; on the absolute scale the small drop is fainter.
+    peak = lambda d: decode(inference.GameteModel._overlay(img, d)).max()
+    assert flat.max() < peak(small) < 0.6 * peak(large)
