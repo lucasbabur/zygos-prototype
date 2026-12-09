@@ -18,11 +18,11 @@ os.environ.setdefault("ZYGOS_BUNDLE_DIR", str(DEV))
 sys.path.insert(0, str(APP))
 sys.path.insert(0, str(APP.parent / "src"))
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402  (imported after the sys.path and bundle env setup above)
 
-from server import features  # noqa: E402
-from server.main import DISCLAIMER, LIMITATION, app  # noqa: E402
-from zygos.pair.score import pair_score  # noqa: E402
+from server import features  # noqa: E402  (imported after the sys.path and bundle env setup above)
+from server.main import DISCLAIMER, LIMITATION, app  # noqa: E402  (imported after the sys.path and bundle env setup above)
+from zygos.pair.score import pair_score  # noqa: E402  (imported after the sys.path and bundle env setup above)
 
 client = TestClient(app)
 
