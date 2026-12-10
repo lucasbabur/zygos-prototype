@@ -74,12 +74,14 @@ non-compensatory, so one poor gamete pulls the pair down. Failure modes: it has 
 best pair is always the best sperm with the best oocyte-side image), it inherits each model's
 miscalibration and dataset shift, and the oocyte side is a proxy.
 
-### The "+25%" claim
+### Selection simulation and what would prove compatibility
 
-The project's "+25%" figure is only reproduced as a labelled **simulation on held-out per-gamete labels,
-not a clinical outcome**: simulated cohorts of k sperm × m oocyte-side test images, top-ranked pair vs a
-random pair, success = both gametes carry a good label. The numbers and whether they support, exceed or
-fall short of +25% are in `reports/RESULTS.md`.
+The selection simulation is a labelled **simulation on held-out per-gamete labels, not a clinical
+outcome**: simulated cohorts of k sperm × m oocyte-side test images, top-ranked pair vs a random pair,
+success = both gametes carry a good label (numbers in `reports/RESULTS.md`). It measures two independent
+per-gamete rankings, not compatibility, so Zygos makes no compatibility-uplift claim.
+[`docs/COMPATIBILITY_STUDY.md`](docs/COMPATIBILITY_STUDY.md) is the study design that could earn one:
+ICSI pairs with linked outcomes, a joint model that must beat the additive one on an external clinic.
 
 ## Results
 
